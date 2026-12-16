@@ -1,53 +1,81 @@
 import { useEffect, useRef, useState } from 'react'
-import { DesenhoDaMoldura, Quadro } from './Moldura'
 import { HISTORIA } from './config'
 
-/** Parede de quadros: anda para os lados, com setas, teclado ou arrastando no celular. */
+const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** História de lado: arrastar, setas, teclado ou roda do mouse. */
 export default function Historia() {
-  const parede = useRef<HTMLOListElement>(null)
+  const trilho = useRef<HTMLOListElement>(null)
   const [limite, setLimite] = useState({ inicio: true, fim: false })
 
-  useEffect(() => {
-    const p = parede.current!
-    const ver = () => setLimite({ inicio: p.scrollLeft < 8, fim: p.scrollLeft + p.clientWidth > p.scrollWidth - 8 })
-    ver()
-    p.addEventListener('scroll', ver, { passive: true })
-    const ro = new ResizeObserver(ver)
-    ro.observe(p)
-    return () => { p.removeEventListener('scroll', ver); ro.disconnect() }
-  }, [])
-
   const andar = (d: number) => {
-    const p = parede.current!
-    const passo = (p.children[1] as HTMLElement).offsetLeft - (p.children[0] as HTMLElement).offsetLeft
-    p.scrollBy({ left: d * passo, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    const t = trilho.current!
+    const pos = ([...t.children] as HTMLElement[]).map((e) => Math.min(e.offsetLeft, t.scrollWidth - t.clientWidth))
+    const x = t.scrollLeft
+    const alvo = d > 0 ? pos.find((p) => p > x + 8) : pos.findLast((p) => p < x - 8)
+    if (alvo !== undefined) t.scrollTo({ left: alvo, behavior: semMovimento() ? 'instant' : 'smooth' })
   }
 
+  useEffect(() => {
+    const t = trilho.current!
+    const noInicio = () => t.scrollLeft < 8
+    const noFim = () => t.scrollLeft + t.clientWidth > t.scrollWidth - 8
+    const ver = () => setLimite({ inicio: noInicio(), fim: noFim() })
+
+    // A roda do mouse passa um capítulo por vez; nas pontas, devolve a rolagem à página.
+    let ultimo = 0
+    const roda = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY) || scrollY > 4) return
+      const agora = performance.now()
+      const descansando = agora - ultimo < 750
+      if (!descansando && (e.deltaY > 0 ? noFim() : noInicio())) return
+      e.preventDefault()
+      if (descansando || Math.abs(e.deltaY) < 8) return
+      ultimo = agora
+      andar(Math.sign(e.deltaY))
+    }
+
+    ver()
+    t.addEventListener('scroll', ver, { passive: true })
+    t.addEventListener('wheel', roda, { passive: false })
+    const ro = new ResizeObserver(ver)
+    ro.observe(t)
+    return () => { t.removeEventListener('scroll', ver); t.removeEventListener('wheel', roda); ro.disconnect() }
+  }, [])
+
   return (
-    <section className="relative overflow-hidden bg-rosa pt-12 pb-20 text-center md:pt-9 md:pb-16">
-      <DesenhoDaMoldura />
-      <h1 className="titulo mx-auto max-w-[18ch] px-5 md:max-w-none md:!text-[clamp(2.4rem,3.4vw,3.1rem)]">Uma história que foi longe <em>e voltou</em></h1>
-      <ol ref={parede} tabIndex={0} aria-label="Quadros da história, em ordem de data"
-        className="sem-barra relative mt-8 flex md:mt-5 snap-x snap-mandatory [justify-content:safe_center] gap-6 overflow-x-auto px-[11vw] pt-2 pb-4 md:snap-proximity md:gap-14 md:px-16">
+    <section className="relative" aria-label="Nossa história">
+      <ol ref={trilho} tabIndex={0} aria-label="Capítulos, em ordem de data"
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+          e.preventDefault()
+          andar(e.key === 'ArrowRight' ? 1 : -1)
+        }}
+        className="sem-barra relative flex h-[calc(100svh-72px)] min-h-[35rem] snap-x snap-mandatory overflow-x-auto overscroll-x-contain -outline-offset-4">
+        {/* Abertura: meia tela, para a primeira foto já aparecer ao lado */}
+        <li className="flex w-[80vw] flex-none snap-start items-center justify-center bg-rosa px-6 text-center md:w-1/2">
+          <h1 className="titulo max-w-[14ch]">Uma história que foi longe <em>e voltou</em></h1>
+        </li>
         {HISTORIA.map((c) => (
-          <li key={c.quando} className="w-[78vw] max-w-[21rem] flex-none snap-center md:w-[clamp(16.5rem,33svh,22rem)]">
-            <Quadro foto={c.foto} alt={c.alt} />
-            <p className="mt-4 text-[3.2rem] leading-none tracking-[-.02em] text-morango lining-nums">{c.quando}</p>
-            <h2 className="mt-2 text-[1.35rem] leading-tight text-balance text-vinho uppercase">{c.titulo}</h2>
-            <p className="mt-3 text-pretty">{c.texto}</p>
+          <li key={c.quando} className="flex w-full flex-none snap-start flex-col bg-creme text-center md:flex-row">
+            <img src={`./fotos/${c.foto}.webp`} alt={c.alt} className="min-h-0 w-full flex-1 object-cover object-left md:h-full md:w-1/2 md:flex-none" />
+            <div className="flex flex-none flex-col items-center justify-center px-6 pt-6 pb-24 md:w-1/2 md:px-16 md:py-10">
+              <p className="text-[3.6rem] leading-none tracking-[-.03em] text-morango lining-nums md:text-[8.5rem]">{c.quando}</p>
+              <div className="pontos my-6 text-vinho max-md:!my-3 max-md:!h-7" />
+              <h2 className="text-[1.6rem] leading-tight tracking-[-.01em] text-balance text-vinho uppercase md:text-[2rem]">{c.titulo}</h2>
+              <p className="texto mt-3 md:mt-4 !max-w-[28rem]">{c.texto}</p>
+            </div>
           </li>
         ))}
       </ol>
-      {!(limite.inicio && limite.fim) && (
-        <div className="mt-6 flex justify-center gap-4 text-vinho lg:absolute lg:top-12 lg:right-10 lg:mt-0">
-          {([[-1, 'Quadro anterior', 'M19 12H5M11 5.5 4.5 12l6.5 6.5', limite.inicio], [1, 'Próximo quadro', 'M5 12h14M13 5.5l6.5 6.5-6.5 6.5', limite.fim]] as const).map(([d, nome, traco, fora]) => (
-            <button key={d} type="button" aria-label={nome} disabled={fora} onClick={() => andar(d)}
-              className="grid size-13 cursor-pointer place-items-center border border-current transition-opacity disabled:cursor-default disabled:opacity-30">
-              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={traco} /></svg>
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="absolute right-5 bottom-6 flex gap-3 text-vinho md:right-10 md:bottom-9">
+        {([[-1, 'Capítulo anterior', 'M19 12H5M11 5.5 4.5 12l6.5 6.5', limite.inicio], [1, 'Próximo capítulo', 'M5 12h14M13 5.5l6.5 6.5-6.5 6.5', limite.fim]] as const).map(([d, nome, traco, fora]) => (
+          <button key={d} type="button" aria-label={nome} disabled={fora} onClick={() => andar(d)}
+            className="grid size-13 cursor-pointer place-items-center border border-vinho bg-creme transition-colors hover:bg-vinho hover:text-creme disabled:invisible">
+            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={traco} /></svg>
+          </button>
+        ))}
+      </div>
     </section>
   )
 }

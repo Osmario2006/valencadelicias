@@ -7,7 +7,7 @@ export const NATAL_ATE = new Date(2026, 11, 22)
 /** Capítulos tirados das legendas e fotos publicadas em @valencadelicias. */
 export const HISTORIA = [
   {
-    quando: '2017', foto: 'cupcake-2017', alt: 'Cupcake de chocolate com confeitos coloridos',
+    quando: '2017', foto: 'cupcake-2017', alt: 'Cupcake de chocolate com confeitos e a etiqueta Sweet Joy',
     titulo: 'Começou com cupcakes',
     texto: 'A marca se chamava Sweet Joy. O de churros com doce de leite era o queridinho, e a primeira cliente a completar o cartão fidelidade ganhou até post.',
   },
