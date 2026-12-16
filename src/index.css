@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-rosa: #fed8e5;
+  --color-creme: #f7f1e9;
+  --color-vinho: #6f302f;
+  --color-morango: #b94c50;
+  --color-chocolate: #4b3027;
+  --color-dourado: #c5a477;
+  --color-fundo-video: #a08c78;
+  --font-serif: 'EB Garamond Variable', Garamond, 'Times New Roman', serif;
+}
+
+html { color-scheme: light; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--color-creme); color: var(--color-chocolate); font: 400 1.1875rem/1.5 var(--font-serif); overflow-x: clip; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+@layer components {
+  /* Maiúsculas na primeira linha, itálico na segunda */
+  .titulo { font-weight: 400; font-size: clamp(2.15rem, 4.6vw, 4.25rem); line-height: 1.04; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; color: var(--color-vinho); }
+  .titulo em { display: block; text-transform: none; letter-spacing: -.01em; font-size: 1.06em; }
+  .texto { max-width: 34rem; margin-inline: auto; text-wrap: pretty; }
+
+  .botao {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 52px; min-width: 15rem; padding: 0 28px;
+    border: 1px solid currentColor; color: var(--color-vinho);
+    transition: background-color .35s, color .35s, border-color .35s;
+  }
+  .botao:hover { background: var(--color-vinho); border-color: var(--color-vinho); color: var(--color-creme); }
+  .botao-claro { color: var(--color-creme); }
+  .botao-claro:hover { background: var(--color-creme); border-color: var(--color-creme); color: var(--color-vinho); }
+
+  .fio { position: relative; }
+  .fio::after { content: ''; position: absolute; inset-inline: 0; bottom: 2px; height: 1px; background: currentColor; transform: scaleX(0); transition: transform .35s; }
+  .fio:hover::after { transform: none; }
+
+  /* Pontilhado vertical, como confeitos caindo */
+  .pontos { width: 3px; height: 66px; margin-inline: auto; background: radial-gradient(circle, currentColor 1.3px, transparent 1.6px) 50% 0 / 3px 9px repeat-y; }
+
+  /* Renda: a borda ondulada do selo, em traço fino */
+  .renda { position: relative; }
+  .renda::before {
+    content: ''; position: absolute; inset-inline: 0; top: -11px; height: 12px; pointer-events: none;
+    background: radial-gradient(circle at 50% 12px, var(--onda, var(--color-creme)) 9.6px, var(--color-dourado) 10px 11px, transparent 11.5px) 50% 0 / 22px 12px repeat-x;
+  }
+
+  .barrinhas span { display: block; width: 26px; height: 1.5px; background: currentColor; transition: width .3s; }
+  .barrinhas:hover span:nth-child(2) { width: 18px; }
+
+  .menu {
+    position: fixed; inset: 0 auto 0 0; margin: 0; padding: 0; border: 0;
+    width: min(26rem, 86vw); height: 100dvh; max-height: none; max-width: none;
+    background: var(--color-rosa); color: var(--color-vinho);
+    transform: translateX(-100%);
+    transition: transform .45s cubic-bezier(.2, .7, .2, 1), overlay .45s allow-discrete, display .45s allow-discrete;
+  }
+  .menu[open] { transform: none; }
+  .menu::backdrop { background: rgb(75 48 39 / 0); transition: background-color .45s, overlay .45s allow-discrete, display .45s allow-discrete; }
+  .menu[open]::backdrop { background: rgb(75 48 39 / .5); }
+  @starting-style {
+    .menu[open] { transform: translateX(-100%); }
+    .menu[open]::backdrop { background: rgb(75 48 39 / 0); }
+  }
+
+  .seta { animation: descer 1.8s cubic-bezier(.45, 0, .3, 1) infinite; }
+  @keyframes descer {
+    0% { transform: translateY(-9px); opacity: 0; }
+    35%, 60% { transform: none; opacity: 1; }
+    100% { transform: translateY(9px); opacity: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
