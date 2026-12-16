@@ -46,6 +46,9 @@ body { margin: 0; background: var(--color-creme); color: var(--color-chocolate);
     background: radial-gradient(circle at 50% 12px, var(--onda, var(--color-creme)) 9.6px, var(--color-dourado) 10px 11px, transparent 11.5px) 50% 0 / 22px 12px repeat-x;
   }
 
+  .sem-barra { scrollbar-width: none; }
+  .sem-barra::-webkit-scrollbar { display: none; }
+
   .barrinhas span { display: block; width: 26px; height: 1.5px; background: currentColor; transition: width .3s; }
   .barrinhas:hover span:nth-child(2) { width: 18px; }
 
