@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { INSTAGRAM, WHATSAPP } from './config'
 
-const SECOES = [['#essencia', 'Essência'], ['#historia', 'História'], ['#delicias', 'Delícias']]
+const SECOES = [['#essencia', 'Essência'], ['historia.html', 'História'], ['#delicias', 'Delícias']]
 
-/** Aparece quando a montagem termina, para a abertura ficar limpa. */
-export default function Cabecalho() {
-  const [visivel, setVisivel] = useState(false)
+/** No início, aparece quando a montagem termina. Nas outras páginas, fica sempre visível (`fixo`). */
+export default function Cabecalho({ fixo = false }: { fixo?: boolean }) {
+  const [visivel, setVisivel] = useState(fixo)
   const menu = useRef<HTMLDialogElement>(null)
   useEffect(() => {
+    if (fixo) return
     const ver = () => setVisivel(document.getElementById('essencia')!.getBoundingClientRect().top < 90)
     ver()
     addEventListener('scroll', ver, { passive: true })
     addEventListener('resize', ver)
     return () => { removeEventListener('scroll', ver); removeEventListener('resize', ver) }
-  }, [])
+  }, [fixo])
 
   return (
     <>
@@ -23,7 +24,7 @@ export default function Cabecalho() {
           className="barrinhas -ml-3 grid size-12 cursor-pointer content-center justify-center gap-[7px]">
           <span /><span /><span />
         </button>
-        <img src="./logo-vinho.webp" alt="Valença Delícias Confeitaria" width={420} height={304} className="h-[54px] w-auto" />
+        <a href="index.html" aria-label="Voltar ao início"><img src="./logo-vinho.webp" alt="Valença Delícias Confeitaria" width={420} height={304} className="h-[54px] w-auto" /></a>
         <div className="flex justify-end gap-7">
           <a className="fio hidden py-2 md:block" href={INSTAGRAM}>Instagram</a>
           <a className="fio py-2" href={WHATSAPP}>Encomendar</a>
@@ -39,7 +40,7 @@ export default function Cabecalho() {
         </button>
         <nav aria-label="Seções" className="my-auto grid justify-items-start gap-3">
           {SECOES.map(([href, nome]) => (
-            <a key={href} href={href} onClick={() => menu.current!.close()} className="fio py-1 text-[2.6rem] leading-tight tracking-[-.02em] uppercase">{nome}</a>
+            <a key={href} href={fixo && href.startsWith('#') ? `index.html${href}` : href} aria-current={fixo && href === 'historia.html' ? 'page' : undefined} onClick={() => menu.current!.close()} className="fio py-1 text-[2.6rem] leading-tight tracking-[-.02em] uppercase">{nome}</a>
           ))}
         </nav>
       </div>

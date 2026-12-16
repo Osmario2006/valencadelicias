@@ -15,9 +15,9 @@ export default function Historia() {
   }, [])
 
   return (
-    <section id="historia">
+    <section>
       <div className="bg-rosa px-5 py-24 text-center md:py-36">
-        <h2 className="titulo mx-auto max-w-[18ch]">Uma história que foi longe <em>e voltou</em></h2>
+        <h1 className="titulo mx-auto max-w-[18ch]">Uma história que foi longe <em>e voltou</em></h1>
       </div>
       <div className="md:grid md:grid-cols-2">
         {/* Computador: a foto ocupa meia tela, fica presa e troca conforme o capítulo */}
@@ -36,7 +36,7 @@ export default function Historia() {
               <div className="px-6 py-14 md:p-0">
                 <p className="text-[5.5rem] leading-none tracking-[-.03em] text-morango lining-nums md:text-[8.5rem]">{c.quando}</p>
                 <div className="pontos my-6 text-vinho" />
-                <h3 className="text-[1.7rem] leading-tight text-balance tracking-[-.01em] text-vinho uppercase md:text-[2rem]">{c.titulo}</h3>
+                <h2 className="text-[1.7rem] leading-tight text-balance tracking-[-.01em] text-vinho uppercase md:text-[2rem]">{c.titulo}</h2>
                 <p className="texto mt-4 !max-w-[28rem]">{c.texto}</p>
               </div>
             </li>

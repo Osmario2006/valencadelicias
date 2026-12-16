@@ -1,8 +1,9 @@
+import { useEffect } from 'react'
 import Cabecalho from './Cabecalho'
 import Essencia from './Essencia'
-import Historia from './Historia'
 import MontagemDoBolo from './MontagemDoBolo'
-import { INSTAGRAM, NATAL_ATE, WHATSAPP } from './config'
+import Rodape from './Rodape'
+import { NATAL_ATE, WHATSAPP } from './config'
 
 const CRIACOES = [
   { foto: 'natal', nome: 'Chocolate, morango e brigadeiro', alt: 'Bolo de chocolate com morangos e brigadeiros no topo' },
@@ -11,6 +12,12 @@ const CRIACOES = [
 ]
 
 export default function App() {
+  // Quem chega da página História por um link com #seção: o conteúdo só existe depois do React.
+  useEffect(() => {
+    const alvo = location.hash && document.getElementById(location.hash.slice(1))
+    if (alvo) alvo.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
   const natal = new Date() < NATAL_ATE
   return (
     <>
@@ -18,7 +25,16 @@ export default function App() {
       <main>
         <MontagemDoBolo />
         <Essencia />
-        <Historia />
+
+        <section className="grid bg-rosa md:grid-cols-2">
+          <div className="flex flex-col items-center justify-center px-6 py-24 text-center md:px-16">
+            <h2 className="titulo">Conheça a Valença <em>e nossa história</em></h2>
+            <p className="texto mt-7 !max-w-[26rem]">De uma fornada de cupcakes, em 2017, até a volta para Aracaju.</p>
+            <a href="historia.html" className="botao mt-10">Ler nossa história</a>
+          </div>
+          <img src="./fotos/amanda.webp" width={570} height={760} loading="lazy" className="aspect-[4/5] h-auto w-full object-cover md:aspect-square"
+            alt="Amanda Valença na barraca da confeitaria, no Festival Empreender Sergipe" />
+        </section>
 
         <section id="delicias" className="bg-creme pt-24 pb-24 text-center md:px-10 md:pt-36 md:pb-40">
           <h2 className="titulo">Delícias <em>da casa</em></h2>
@@ -41,15 +57,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="renda bg-vinho px-5 pt-20 pb-14 text-center text-creme [--onda:var(--color-vinho)]">
-        <img src="./logo-claro.webp" alt="Valença Delícias Confeitaria" width={835} height={605} loading="lazy" className="mx-auto h-auto w-40" />
-        <div className="pontos my-8 text-dourado" />
-        <p>Aracaju, Sergipe</p>
-        <p className="mt-3 flex justify-center gap-8">
-          <a className="fio py-2" href={INSTAGRAM}>Instagram</a>
-          <a className="fio py-2" href={WHATSAPP}>WhatsApp</a>
-        </p>
-      </footer>
+      <Rodape />
     </>
   )
 }
