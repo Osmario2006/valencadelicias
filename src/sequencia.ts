@@ -7,12 +7,18 @@
 export type Conjunto = { pasta: string; total: number; largura: number; altura: number; janela: number }
 
 export const DESKTOP: Conjunto = { pasta: 'desktop', total: 150, largura: 1600, altura: 900, janela: 10 }
-export const MOBILE: Conjunto = { pasta: 'mobile', total: 80, largura: 800, altura: 720, janela: 8 }
+export const MOBILE: Conjunto = { pasta: 'mobile', total: 104, largura: 960, altura: 864, janela: 8 }
 
 const PASSO_CHAVE = 10
 const CONEXOES = 6
 /** Frames da entrada automática, baixados antes de todos. */
 const ENTRADA = 12
+
+/** Em 3G, usa metade dos frames: a montagem continua inteira, com metade do peso. */
+function redeLenta() {
+  const c = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection
+  return c?.effectiveType === '3g'
+}
 
 export class Sequencia {
   private blobs: (Blob | undefined)[]
@@ -23,17 +29,19 @@ export class Sequencia {
   private desenhado = -1
   private iniciada = false
   private ctx: CanvasRenderingContext2D
+  private aoAparecer: () => void
   readonly conjunto: Conjunto
   private aoIniciar: () => void
   private avisou = false
 
-  constructor(canvas: HTMLCanvasElement, conjunto: Conjunto, aoIniciar: () => void) {
+  constructor(canvas: HTMLCanvasElement, conjunto: Conjunto, aoIniciar: () => void, aoAparecer: () => void) {
     this.conjunto = conjunto
     this.aoIniciar = aoIniciar
     this.blobs = new Array(conjunto.total)
     canvas.width = conjunto.largura
     canvas.height = conjunto.altura
-    this.ctx = canvas.getContext('2d')!
+    this.ctx = canvas.getContext('2d', { alpha: false })!
+    this.aoAparecer = aoAparecer
   }
 
   /** Baixa a entrada, depois 1 a cada 8 frames e por fim os intervalos. */
@@ -41,7 +49,7 @@ export class Sequencia {
     if (this.iniciada) return
     this.iniciada = true
     const { total, pasta } = this.conjunto
-    const fila = [...new Set([...Array(ENTRADA).keys(), total - 1, ...[8, 4, 2, 1].flatMap((p) =>
+    const fila = [...new Set([...Array(ENTRADA).keys(), total - 1, ...(redeLenta() ? [8, 4, 2] : [8, 4, 2, 1]).flatMap((p) =>
       Array.from({ length: Math.ceil(total / p) }, (_, i) => i * p))])]
     // Prévia hospedada com limite de arquivos: frames agrupados em 4 pacotes (npm run build:previa).
     if (import.meta.env.MODE === 'previa') {
@@ -129,6 +137,7 @@ export class Sequencia {
     }
     if (melhor < 0 || melhor === this.desenhado) return
     this.ctx.drawImage(this.bitmaps.get(melhor)!, 0, 0)
+    if (this.desenhado < 0) this.aoAparecer()
     this.desenhado = melhor
   }
 }

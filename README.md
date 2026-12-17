@@ -10,5 +10,6 @@ React + TypeScript, Vite, Tailwind CSS e GSAP ScrollTrigger.
 - `src/config.ts`: links de contato, prazo de Natal e capítulos da história.
 - `src/MontagemDoBolo.tsx`: seção presa à tela, controlada pela rolagem, e versão estática.
 - `src/sequencia.ts`: download progressivo e memória limitada dos frames.
+- `scripts/prerenderizar.mjs`: roda no build e grava o conteúdo pronto no HTML.
 - `scripts/extrair-frames.py video.mp4`: refaz os frames se o vídeo mudar (ffmpeg e Pillow).
   Se mudar a quantidade ou o tamanho, atualize `DESKTOP` e `MOBILE` em `src/sequencia.ts`.

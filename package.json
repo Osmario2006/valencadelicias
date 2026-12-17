@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/servidor.tsx --outDir .servidor && node scripts/prerenderizar.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "build:previa": "tsc -b && vite build --mode previa --outDir dist-previa && python3 scripts/empacotar-previa.py"

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Foto from './Foto'
 import { WHATSAPP } from './config'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -31,15 +32,15 @@ export default function Essencia() {
       </section>
 
       <div className="grid grid-cols-2">
-        <img src="./fotos/sonia.webp" width={799} height={988} loading="lazy" className="aspect-[4/5] h-auto w-full object-cover md:aspect-square"
+        <Foto foto="sonia" sizes="50vw" className="aspect-[4/5] h-auto w-full object-cover md:aspect-square"
           alt="Bolo rosa com flores naturais, o nome Sonia e o número 70 em dourado" />
-        <img src="./fotos/estrelas.webp" width={796} height={798} loading="lazy" className="aspect-[4/5] h-auto w-full object-cover md:aspect-square"
+        <Foto foto="estrelas" sizes="50vw" className="aspect-[4/5] h-auto w-full object-cover md:aspect-square"
           alt="Bolo rosa com estrelas douradas e pérolas" />
       </div>
 
       <section className="bg-vinho px-5 py-24 text-center text-creme md:py-40">
         <h2 className="text-2xl md:text-[2rem]">Também somos especializados em delícias para</h2>
-        <ul ref={publicos} className="mt-6 text-[clamp(2.9rem,11.5vw,10rem)] leading-[.98] tracking-[-.03em] uppercase md:mt-8">
+        <ul ref={publicos} className="mt-6 text-[clamp(2.4rem,11.6vw,10rem)] leading-[.98] tracking-[-.03em] uppercase md:mt-8">
           <li>Intolerantes</li>
           <li>Celíacos</li>
           <li className="text-rosa normal-case italic">e diabéticos</li>
@@ -47,7 +48,7 @@ export default function Essencia() {
       </section>
 
       <section className="grid bg-creme md:grid-cols-2">
-        <img src="./fotos/diet-2019.webp" width={799} height={798} loading="lazy" className="aspect-square h-auto w-full object-cover"
+        <Foto foto="diet-2019" sizes="(min-width: 768px) 50vw, 100vw" className="aspect-square h-auto w-full object-cover"
           alt="Bolo branco decorado com flores verde-água" />
         <div className="flex flex-col items-center justify-center px-6 py-20 text-center md:px-16">
           <h2 className="titulo !text-[clamp(1.9rem,3vw,2.9rem)]">A sua restrição <em>entra na receita</em></h2>

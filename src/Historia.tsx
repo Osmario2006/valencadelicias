@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Foto from './Foto'
 import { HISTORIA } from './config'
 
 const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -51,24 +52,24 @@ export default function Historia() {
           e.preventDefault()
           andar(e.key === 'ArrowRight' ? 1 : -1)
         }}
-        className="sem-barra relative flex h-[calc(100svh-72px)] min-h-[35rem] snap-x snap-mandatory overflow-x-auto overscroll-x-contain -outline-offset-4">
+        className="sem-barra relative flex h-[calc(100svh-72px)] min-h-[35rem] [@media(max-height:500px)]:md:min-h-[22rem] snap-x snap-mandatory overflow-x-auto overscroll-x-contain -outline-offset-4">
         {/* Abertura: meia tela, para a primeira foto já aparecer ao lado */}
         <li className="flex w-[80vw] flex-none snap-start items-center justify-center bg-rosa px-6 text-center md:w-1/2">
           <h1 className="titulo max-w-[14ch]">Uma história que foi longe <em>e voltou</em></h1>
         </li>
-        {HISTORIA.map((c) => (
+        {HISTORIA.map((c, i) => (
           <li key={c.quando} className="flex w-full flex-none snap-start flex-col bg-creme text-center md:flex-row">
-            <img src={`./fotos/${c.foto}.webp`} alt={c.alt} className="min-h-0 w-full flex-1 object-cover object-left md:h-full md:w-1/2 md:flex-none" />
-            <div className="flex flex-none flex-col items-center justify-center px-6 pt-6 pb-24 md:w-1/2 md:px-16 md:py-10">
-              <p className="text-[3.6rem] leading-none tracking-[-.03em] text-morango lining-nums md:text-[8.5rem]">{c.quando}</p>
-              <div className="pontos my-6 text-vinho max-md:!my-3 max-md:!h-7" />
+            <Foto foto={c.foto} alt={c.alt} adiantada={i === 0} sizes="(min-width: 768px) 50vw, 100vw" className="min-h-0 w-full flex-1 object-cover object-left md:h-full md:w-1/2 md:flex-none" />
+            <div className="flex flex-none flex-col items-center justify-center px-6 pt-5 pb-22 md:w-1/2 md:px-16 md:py-10 [@media(max-height:500px)]:md:px-8 [@media(max-height:500px)]:md:pt-3 [@media(max-height:500px)]:md:pb-20">
+              <p className="text-[3.6rem] leading-none tracking-[-.03em] text-morango lining-nums md:text-[8.5rem] [@media(max-height:500px)]:md:text-[3.6rem]">{c.quando}</p>
+              <div className="pontos my-6 text-vinho [@media(max-height:500px),(max-height:700px)_and_(max-width:767px)]:hidden max-md:!my-3 max-md:!h-7" />
               <h2 className="text-[1.6rem] leading-tight tracking-[-.01em] text-balance text-vinho uppercase md:text-[2rem]">{c.titulo}</h2>
               <p className="texto mt-3 md:mt-4 !max-w-[28rem]">{c.texto}</p>
             </div>
           </li>
         ))}
       </ol>
-      <div className="absolute right-5 bottom-6 flex gap-3 text-vinho md:right-10 md:bottom-9">
+      <div className="absolute right-5 bottom-6 flex gap-3 text-vinho md:right-10 md:bottom-9 [@media(max-height:500px)]:md:bottom-4">
         {([[-1, 'Capítulo anterior', 'M19 12H5M11 5.5 4.5 12l6.5 6.5', limite.inicio], [1, 'Próximo capítulo', 'M5 12h14M13 5.5l6.5 6.5-6.5 6.5', limite.fim]] as const).map(([d, nome, traco, fora]) => (
           <button key={d} type="button" aria-label={nome} disabled={fora} onClick={() => andar(d)}
             className="grid size-13 cursor-pointer place-items-center border border-vinho bg-creme transition-colors hover:bg-vinho hover:text-creme disabled:invisible">

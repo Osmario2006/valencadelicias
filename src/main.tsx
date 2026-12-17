@@ -1,12 +1,14 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/eb-garamond'
-import '@fontsource-variable/eb-garamond/wght-italic.css'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
 
-createRoot(document.getElementById('root')!).render(
+const raiz = document.getElementById('root')!
+const pagina = (
   <StrictMode>
     <App />
-  </StrictMode>,
+  </StrictMode>
 )
+// Publicado, o HTML já vem preenchido; em desenvolvimento, vem vazio.
+if (raiz.firstElementChild) hydrateRoot(raiz, pagina)
+else createRoot(raiz).render(pagina)

@@ -9,11 +9,14 @@ export default function Cabecalho({ fixo = false }: { fixo?: boolean }) {
   const menu = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     if (fixo) return
-    const ver = () => setVisivel(document.getElementById('essencia')!.getBoundingClientRect().top < 90)
-    ver()
-    addEventListener('scroll', ver, { passive: true })
-    addEventListener('resize', ver)
-    return () => { removeEventListener('scroll', ver); removeEventListener('resize', ver) }
+    const cor = document.querySelector('meta[name="theme-color"]')
+    const io = new IntersectionObserver(([e]) => {
+      const v = e.isIntersecting || e.boundingClientRect.top < 0
+      setVisivel(v)
+      cor?.setAttribute('content', v ? '#f7f1e9' : '#a08c78') // barra do navegador acompanha a tela
+    }, { rootMargin: '0px 0px -80% 0px' })
+    io.observe(document.getElementById('essencia')!)
+    return () => io.disconnect()
   }, [fixo])
 
   return (
@@ -24,10 +27,10 @@ export default function Cabecalho({ fixo = false }: { fixo?: boolean }) {
           className="barrinhas -ml-3 grid size-12 cursor-pointer content-center justify-center gap-[7px]">
           <span /><span /><span />
         </button>
-        <a href="index.html" aria-label="Voltar ao início"><img src="./logo-vinho.webp" alt="Valença Delícias Confeitaria" width={420} height={304} className="h-[54px] w-auto" /></a>
+        <a href="index.html" aria-label="Voltar ao início"><img src="./logo-vinho.webp" alt="Valença Delícias Confeitaria" width={240} height={174} className="h-[54px] w-auto" /></a>
         <div className="flex justify-end gap-7">
           <a className="fio hidden py-2 md:block" href={INSTAGRAM}>Instagram</a>
-          <a className="fio py-2" href={WHATSAPP}>Encomendar</a>
+          <a className="fio py-2.5 max-[360px]:text-base" href={WHATSAPP}>Encomendar</a>
         </div>
       </div>
     </header>

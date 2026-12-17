@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Cabecalho from './Cabecalho'
 import Essencia from './Essencia'
+import Foto from './Foto'
 import MontagemDoBolo from './MontagemDoBolo'
 import Rodape from './Rodape'
 import { NATAL_ATE, WHATSAPP } from './config'
@@ -18,7 +19,9 @@ export default function App() {
     if (alvo) alvo.scrollIntoView({ behavior: 'instant' })
   }, [])
 
-  const natal = new Date() < NATAL_ATE
+  // A página já vem pronta do servidor; o prazo é conferido no aparelho de quem abre.
+  const [natal, setNatal] = useState(false)
+  useEffect(() => setNatal(new Date() < NATAL_ATE), [])
   return (
     <>
       <Cabecalho />
@@ -32,7 +35,7 @@ export default function App() {
             <p className="texto mt-7 !max-w-[26rem]">De uma fornada de cupcakes, em 2017, até a volta para Aracaju.</p>
             <a href="historia.html" className="botao mt-10">Ler nossa história</a>
           </div>
-          <img src="./fotos/amanda.webp" width={570} height={760} loading="lazy" className="aspect-[4/5] h-auto w-full object-cover md:aspect-square"
+          <Foto foto="amanda" sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/5] h-auto w-full object-cover md:aspect-square"
             alt="Amanda Valença na barraca da confeitaria, no Festival Empreender Sergipe" />
         </section>
 
@@ -41,7 +44,7 @@ export default function App() {
           <ul className="mt-12 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 md:mt-16 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0">
             {CRIACOES.map((c) => (
               <li key={c.foto} className="w-[78vw] max-w-sm flex-none snap-start md:w-auto md:max-w-none">
-                <img src={`./fotos/${c.foto}.webp`} alt={c.alt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+                <Foto foto={c.foto} alt={c.alt} sizes="(min-width: 768px) 33vw, 78vw" className="aspect-[4/5] w-full object-cover" />
                 <p className="mx-auto mt-5 max-w-[22ch] text-[1.35rem] leading-snug text-vinho">{c.nome}</p>
               </li>
             ))}
