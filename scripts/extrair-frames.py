@@ -6,7 +6,7 @@ from PIL import Image
 video = sys.argv[1]
 raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'frames')
 # nome: (quantidade, recorte central em px da fonte, altura final, qualidade)
-CONJUNTOS = {'desktop': (150, 1920, 900, 68), 'mobile': (104, 1200, 864, 50)}
+CONJUNTOS = {'desktop': (150, 1920, 900, 68), 'celular-960': (104, 1200, 864, 50)}
 with tempfile.TemporaryDirectory() as t:
     subprocess.run(['ffmpeg','-v','error','-i',video,'-fps_mode','passthrough','-q:v','1','-qmin','1',f'{t}/%04d.jpg'], check=True)
     fontes = sorted(glob.glob(f'{t}/*.jpg'))

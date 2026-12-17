@@ -7,7 +7,7 @@
 export type Conjunto = { pasta: string; total: number; largura: number; altura: number; janela: number }
 
 export const DESKTOP: Conjunto = { pasta: 'desktop', total: 150, largura: 1600, altura: 900, janela: 10 }
-export const MOBILE: Conjunto = { pasta: 'mobile', total: 104, largura: 960, altura: 864, janela: 8 }
+export const MOBILE: Conjunto = { pasta: 'celular-960', total: 104, largura: 960, altura: 864, janela: 8 }
 
 const PASSO_CHAVE = 10
 const CONEXOES = 6
@@ -136,7 +136,7 @@ export class Sequencia {
       if (melhor < 0 || Math.abs(i - this.alvo) < Math.abs(melhor - this.alvo)) melhor = i
     }
     if (melhor < 0 || melhor === this.desenhado) return
-    this.ctx.drawImage(this.bitmaps.get(melhor)!, 0, 0)
+    this.ctx.drawImage(this.bitmaps.get(melhor)!, 0, 0, this.conjunto.largura, this.conjunto.altura)
     if (this.desenhado < 0) this.aoAparecer()
     this.desenhado = melhor
   }

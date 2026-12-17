@@ -12,4 +12,4 @@ React + TypeScript, Vite, Tailwind CSS e GSAP ScrollTrigger.
 - `src/sequencia.ts`: download progressivo e memória limitada dos frames.
 - `scripts/prerenderizar.mjs`: roda no build e grava o conteúdo pronto no HTML.
 - `scripts/extrair-frames.py video.mp4`: refaz os frames se o vídeo mudar (ffmpeg e Pillow).
-  Se mudar a quantidade ou o tamanho, atualize `DESKTOP` e `MOBILE` em `src/sequencia.ts`.
+  Se mudar a quantidade ou o tamanho, troque também o nome da pasta (o navegador guarda os antigos) e atualize `DESKTOP` e `MOBILE` em `src/sequencia.ts`.

@@ -137,7 +137,7 @@ function VersaoAnimada() {
       <div ref={palco} className="sticky top-0 h-dvh overflow-hidden bg-fundo-video">
         <Palco seta={noInicio} aoDescer={() => scrollTo({ top: innerHeight * 0.9, behavior: 'smooth' })}>
           <picture>
-            <source media={CELULAR} srcSet="./frames/mobile/000.webp" />
+            <source media={CELULAR} srcSet="./frames/celular-960/000.webp" />
             <img ref={cartaz} src="./frames/desktop/000.webp" alt="" fetchPriority="high" className="cartaz" />
           </picture>
           <canvas ref={canvas} role="img" className="invisible absolute top-0 left-0 max-w-none origin-top-left will-change-transform"
@@ -154,7 +154,7 @@ function VersaoEstatica() {
     <section className="relative h-svh overflow-hidden bg-fundo-video">
       <Palco seta aoDescer={() => scrollTo({ top: innerHeight })}>
         <picture>
-          <source media={CELULAR} srcSet="./frames/mobile/103.webp" />
+          <source media={CELULAR} srcSet="./frames/celular-960/103.webp" />
           <img src="./frames/desktop/149.webp" alt="Bolo branco com morangos no topo" className="absolute inset-x-0 bottom-0 h-[52svh] w-full object-cover object-top [mask-image:linear-gradient(transparent,#000_11%)] md:h-full md:[mask-image:none]" />
         </picture>
       </Palco>
