@@ -25,7 +25,7 @@ export default function Essencia() {
 
   return (
     <>
-      <section id="essencia" className="renda bg-rosa px-5 pt-32 pb-20 text-center [--onda:var(--color-rosa)] md:pt-48 md:pb-32">
+      <section id="essencia" className="bg-rosa px-5 pt-16 pb-20 text-center md:pt-24 md:pb-32">
         <h1 className="titulo mx-auto max-w-[20ch]">Trabalhamos com produtos personalizados <em>e exclusivos</em></h1>
         <p className="texto mt-8">O nome, a idade, as flores, o tema da festa. Cada bolo é pensado para quem vai soprar a vela.</p>
         <a href={WHATSAPP} className="botao mt-10">Encomendar</a>

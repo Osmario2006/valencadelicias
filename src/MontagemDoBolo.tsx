@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type ReactNode, type Ref } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { WHATSAPP } from './config'
-import { FUNDO } from './fundo'
 import { DESKTOP, MOBILE, Sequencia } from './sequencia'
 
 gsap.registerPlugin(ScrollTrigger)
 
-/** Trecho que toca sozinho na abertura: a massa desce um pouco e para no ar. */
-const ENTRADA = 0.065
-/** Parte da rolagem que move o bolo; o resto segura o bolo pronto na tela. */
-const FIM_DO_VIDEO = 0.94
+/** O vídeo é a montagem; aqui ele anda ao contrário. Pontos de 0 (prato vazio) a 1 (bolo pronto). */
+const ABERTURA = 1
+/** Na abertura a câmera recua sozinha até aqui: logo abaixo disso os morangos começam a subir. */
+const BOLO_PRONTO = 0.88
+/** Último ponto: a primeira massa, no ar. */
+const DESMONTADO = 0.03
+/** Parte da rolagem que move o bolo; o resto segura a última cena. */
+const FIM_DO_VIDEO = 0.96
 
 /** Celular em pé ou deitado: usa os frames menores. Igual à regra do .cartaz no CSS. */
 const CELULAR = '(max-width: 767px), (pointer: coarse) and (max-height: 500px)'
@@ -39,22 +42,24 @@ export default function MontagemDoBolo() {
   return estatico ? <VersaoEstatica /> : <VersaoAnimada />
 }
 
-/** Fundo, logo, atalho de encomenda e seta: iguais nas duas versões. */
-function Palco({ children, seta, aoDescer }: { children: ReactNode; seta: boolean; aoDescer: () => void }) {
+/** Bolo em cima, renda rosa com a seta embaixo: iguais nas duas versões. */
+function Palco({ area, children, aoDescer }: { area?: Ref<HTMLDivElement>; children: ReactNode; aoDescer: () => void }) {
   return (
     <>
-      <img src={FUNDO} alt="" className="absolute inset-0 size-full" />
-      {children}
-      <div className="absolute inset-x-0 top-0 flex justify-center p-5 pt-[9svh] md:justify-between md:px-10 md:pt-8">
-        <img src="./logo-claro.webp" alt="Valença Delícias Confeitaria" width={540} height={391} className="h-auto w-44 md:w-32" />
-        <a href={WHATSAPP} className="botao botao-claro hidden min-w-44 self-start md:inline-flex">Encomendar</a>
+      <div ref={area} className="fundo-do-video relative min-h-0 flex-1 overflow-hidden">
+        {children}
+        <div className="absolute inset-x-0 top-0 flex justify-center p-5 pt-[7svh] md:justify-between md:px-10 md:pt-8">
+          <img src="./logo-claro.webp" alt="Valença Delícias Confeitaria" width={540} height={391} className="h-auto w-[min(13rem,27svh)] md:w-32" />
+          <a href={WHATSAPP} className="botao botao-claro hidden min-w-44 self-start md:inline-flex">Encomendar</a>
+        </div>
       </div>
-      <button type="button" onClick={aoDescer} aria-label="Rolar para ver o bolo ser montado" tabIndex={seta ? 0 : -1}
-        className={`absolute bottom-7 left-1/2 grid size-14 -translate-x-1/2 cursor-pointer place-items-center rounded-full bg-creme text-vinho transition-opacity duration-500 ${seta ? '' : 'pointer-events-none opacity-0'}`}>
-        <svg viewBox="0 0 24 24" className="seta size-7" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" />
-        </svg>
-      </button>
+      <div className="renda grid h-(--base) flex-none place-items-center bg-rosa text-vinho [--onda:var(--color-rosa)]">
+        <button type="button" onClick={aoDescer} aria-label="Rolar para descer a página" className="grid size-14 cursor-pointer place-items-center rounded-full border border-current">
+          <svg viewBox="0 0 24 24" className="seta size-7" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" />
+          </svg>
+        </button>
+      </div>
     </>
   )
 }
@@ -64,14 +69,13 @@ function VersaoAnimada() {
   const palco = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const cartaz = useRef<HTMLImageElement>(null)
-  const [noInicio, setNoInicio] = useState(true)
 
   useEffect(() => {
     const tela = canvas.current!
     const area = palco.current!
     const conjunto = matchMedia(CELULAR).matches ? MOBILE : DESKTOP
-    const estado = { entrada: 0, rolagem: 0 }
-    let video = 0
+    const estado = { pronto: ABERTURA, rolagem: 0 }
+    let video = ABERTURA
 
     // Preenche a tela sem cortar o bolo. Em tela estreita, o recorte abre aos
     // poucos e compensa a aproximação da câmera: o bolo mantém o mesmo tamanho.
@@ -89,9 +93,9 @@ function VersaoAnimada() {
     const medir = () => {
       L = area.clientWidth
       A = area.clientHeight
-      base = escalaEm(0)
+      base = escalaEm(0) // a maior das escalas
       const menor = escalaEm(1)
-      const lados = largura * menor < L - 1 ? 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)' : 'linear-gradient(#000, #000)'
+      const lados = largura * menor < L - 1 ? 'linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent)' : 'linear-gradient(#000, #000)'
       const cima = altura * menor < A - 1 ? 'linear-gradient(transparent, #000 11%)' : 'linear-gradient(#000, #000)'
       Object.assign(tela.style, { width: `${largura * base}px`, height: `${altura * base}px`, maskImage: `${lados}, ${cima}`, maskComposite: 'intersect' })
       enquadrar()
@@ -99,14 +103,13 @@ function VersaoAnimada() {
 
     const atualizar = () => {
       const r = Math.min(1, estado.rolagem / FIM_DO_VIDEO)
-      video = estado.entrada + (1 - estado.entrada) * r
+      video = estado.pronto + (DESMONTADO - estado.pronto) * r
       seq.irPara(video)
       enquadrar()
-      setNoInicio(estado.rolagem < 0.012)
     }
 
     const seq = new Sequencia(tela, conjunto, () => {
-      gsap.to(estado, { entrada: ENTRADA, duration: 1.1, ease: 'power2.out', onUpdate: atualizar })
+      gsap.to(estado, { pronto: BOLO_PRONTO, duration: 1.8, ease: 'power2.out', onUpdate: atualizar })
     }, () => {
       // O canvas assume no mesmo enquadramento do cartaz.
       tela.style.visibility = 'visible'
@@ -133,31 +136,33 @@ function VersaoAnimada() {
   }, [])
 
   return (
-    <section ref={secao} className="relative h-[320vh] bg-fundo-video md:h-[420vh]" aria-label="Montagem do bolo">
-      <div ref={palco} className="sticky top-0 h-dvh overflow-hidden bg-fundo-video">
-        <Palco seta={noInicio} aoDescer={() => scrollTo({ top: innerHeight * 0.9, behavior: 'smooth' })}>
-          <picture>
-            <source media={CELULAR} srcSet="./frames/celular-960/000.webp" />
-            <img ref={cartaz} src="./frames/desktop/000.webp" alt="" fetchPriority="high" className="cartaz" />
-          </picture>
+    <section ref={secao} className="relative h-[320vh] bg-rosa md:h-[420vh]" aria-label="Bolo se desmontando em camadas">
+      <div className="palco sticky top-0 flex h-dvh flex-col">
+        <Palco area={palco} aoDescer={() => scrollTo({ top: innerHeight * 0.9, behavior: 'smooth' })}>
+          <Cartaz imagem={cartaz} />
           <canvas ref={canvas} role="img" className="invisible absolute top-0 left-0 max-w-none origin-top-left will-change-transform"
-            aria-label="Bolo de morango sendo montado: massa, recheio, cobertura e frutas no topo" />
+            aria-label="Bolo de morango que se desmonta com a rolagem: frutas, cobertura, recheio e massa" />
         </Palco>
       </div>
     </section>
   )
 }
 
+/** Bolo pronto, parado: primeira imagem da página e versão sem movimento. */
+function Cartaz({ imagem }: { imagem?: Ref<HTMLImageElement> }) {
+  return (
+    <picture>
+      <source media={CELULAR} srcSet="./frames/celular-960/103.webp" />
+      <img ref={imagem} src="./frames/desktop/149.webp" alt="Bolo branco com morangos no topo" fetchPriority="high" className="cartaz" />
+    </picture>
+  )
+}
+
 /** Movimento reduzido, economia de dados ou aparelho limitado: só o bolo pronto. */
 function VersaoEstatica() {
   return (
-    <section className="relative h-svh overflow-hidden bg-fundo-video">
-      <Palco seta aoDescer={() => scrollTo({ top: innerHeight })}>
-        <picture>
-          <source media={CELULAR} srcSet="./frames/celular-960/103.webp" />
-          <img src="./frames/desktop/149.webp" alt="Bolo branco com morangos no topo" className="absolute inset-x-0 bottom-0 h-[52svh] w-full object-cover object-top [mask-image:linear-gradient(transparent,#000_11%)] md:h-full md:[mask-image:none]" />
-        </picture>
-      </Palco>
+    <section className="palco flex h-dvh flex-col">
+      <Palco aoDescer={() => scrollTo({ top: innerHeight })}><Cartaz /></Palco>
     </section>
   )
 }

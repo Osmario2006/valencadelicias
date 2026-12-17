@@ -74,14 +74,18 @@ a, button { touch-action: manipulation; }
     .menu[open]::backdrop { background: rgb(75 48 39 / 0); }
   }
 
-  /* Primeiro frame, enquadrado só com CSS igual ao do canvas: aparece antes do código carregar */
-  .cartaz { --r: .5625; --topo: calc(100dvh - var(--h)); --h: min(max(100vw * var(--r), 100dvh), 100vw / .86, 100dvh / .88); position: absolute; left: 50%; top: max(0px, var(--topo)); height: var(--h); width: calc(var(--h) / var(--r)); max-width: none; transform: translateX(-50%); }
+  /* Cena de abertura: o bolo e, embaixo, a renda rosa que emenda na próxima seção */
+  .palco { --base: clamp(5.25rem, 13svh, 7.5rem); --cena: calc(100dvh - var(--base)); }
+  .fundo-do-video { background: linear-gradient(rgb(75 48 39 / .2), transparent 60%), linear-gradient(90deg, #a49282, #998875 50%, #a18f81); }
+
+  /* Bolo pronto, enquadrado só com CSS igual ao do canvas: aparece antes do código carregar */
+  .cartaz { --r: .5625; --topo: calc(var(--cena) - var(--h)); --h: min(max(100vw * var(--r), var(--cena)), 100vw / 1.06, var(--cena) / .88); position: absolute; left: 50%; top: max(0px, var(--topo)); height: var(--h); width: calc(var(--h) / var(--r)); max-width: none; transform: translateX(-50%); }
   @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
     .cartaz { --r: .9; mask-image: linear-gradient(transparent, #000 11%); }
   }
 
   @media (pointer: coarse) and (max-height: 500px) {
-    .cartaz { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+    .cartaz { mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
   }
 
   .seta { animation: descer 1.8s cubic-bezier(.45, 0, .3, 1) infinite; }

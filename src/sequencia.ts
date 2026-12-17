@@ -11,8 +11,8 @@ export const MOBILE: Conjunto = { pasta: 'celular-960', total: 104, largura: 960
 
 const PASSO_CHAVE = 10
 const CONEXOES = 6
-/** Frames da entrada automática, baixados antes de todos. */
-const ENTRADA = 12
+/** Frames da entrada automática (o fim do vídeo, com o bolo pronto), baixados antes de todos. */
+const ENTRADA = 0.12
 
 /** Em 3G, usa metade dos frames: a montagem continua inteira, com metade do peso. */
 function redeLenta() {
@@ -25,7 +25,8 @@ export class Sequencia {
   private bitmaps = new Map<number, ImageBitmap>()
   private decodificando = new Set<number>()
   private aborto = new AbortController()
-  private alvo = 0
+  private alvo: number
+  private daEntrada: number[]
   private desenhado = -1
   private iniciada = false
   private ctx: CanvasRenderingContext2D
@@ -38,6 +39,9 @@ export class Sequencia {
     this.conjunto = conjunto
     this.aoIniciar = aoIniciar
     this.blobs = new Array(conjunto.total)
+    this.alvo = conjunto.total - 1
+    const n = Math.ceil(conjunto.total * ENTRADA) + 1
+    this.daEntrada = Array.from({ length: n }, (_, i) => conjunto.total - 1 - i)
     canvas.width = conjunto.largura
     canvas.height = conjunto.altura
     this.ctx = canvas.getContext('2d', { alpha: false })!
@@ -49,8 +53,8 @@ export class Sequencia {
     if (this.iniciada) return
     this.iniciada = true
     const { total, pasta } = this.conjunto
-    const fila = [...new Set([...Array(ENTRADA).keys(), total - 1, ...(redeLenta() ? [8, 4, 2] : [8, 4, 2, 1]).flatMap((p) =>
-      Array.from({ length: Math.ceil(total / p) }, (_, i) => i * p))])]
+    const fila = [...new Set([...this.daEntrada, 0, ...(redeLenta() ? [8, 4, 2] : [8, 4, 2, 1]).flatMap((p) =>
+      Array.from({ length: Math.ceil(total / p) }, (_, i) => i * p).reverse())])]
     // Prévia hospedada com limite de arquivos: frames agrupados em 4 pacotes (npm run build:previa).
     if (import.meta.env.MODE === 'previa') {
       for (let k = 0; k < 4; k++) {
@@ -94,13 +98,13 @@ export class Sequencia {
 
   private avisarInicio() {
     if (this.avisou) return
-    for (let i = 0; i < ENTRADA; i++) if (!this.bitmaps.has(i)) return
+    if (this.daEntrada.some((i) => !this.bitmaps.has(i))) return
     this.avisou = true
     this.aoIniciar()
   }
 
   private necessario(i: number) {
-    return i % PASSO_CHAVE === 0 || Math.abs(i - this.alvo) <= this.conjunto.janela || (!this.avisou && i < ENTRADA)
+    return i % PASSO_CHAVE === 0 || Math.abs(i - this.alvo) <= this.conjunto.janela || (!this.avisou && this.daEntrada.includes(i))
   }
 
   private atualizarJanela() {
