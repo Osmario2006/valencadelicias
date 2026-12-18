@@ -1,4 +1,10 @@
 export const WHATSAPP = 'https://wa.me/message/YNMG57OVB474J1'
+/**
+ * Número do WhatsApp com DDI e DDD, só dígitos (ex.: '5579900000000').
+ * Com ele, o pedido de orçamento abre o WhatsApp já com a mensagem escrita.
+ * Vazio: o site copia a mensagem e abre o link da bio, e a pessoa cola.
+ */
+export const WHATSAPP_NUMERO = ''
 export const INSTAGRAM = 'https://www.instagram.com/valencadelicias/'
 
 /** A etiqueta de Natal some sozinha depois desta data. */

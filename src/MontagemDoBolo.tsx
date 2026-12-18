@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode, type Ref } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { WHATSAPP } from './config'
+import { abrirMenu } from './Cabecalho'
 import { DESKTOP, MOBILE, Sequencia } from './sequencia'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -39,23 +39,32 @@ function observarMovimento(avisar: () => void) {
 
 export default function MontagemDoBolo() {
   const estatico = useSyncExternalStore(observarMovimento, prefereEstatico, () => false)
-  return estatico ? <VersaoEstatica /> : <VersaoAnimada />
+  // O id fica num bloco que não muda quando a versão troca: o cabeçalho observa este bloco.
+  return <div id="abertura">{estatico ? <VersaoEstatica /> : <VersaoAnimada />}</div>
 }
 
-/** Bolo em cima, renda rosa com a seta embaixo: iguais nas duas versões. */
-function Palco({ area, children, aoDescer }: { area?: Ref<HTMLDivElement>; children: ReactNode; aoDescer: () => void }) {
+/** Bolo em cima; embaixo, a renda rosa com a frase da marca e a seta. Iguais nas duas versões. */
+function Palco({ area, frase, children, aoDescer }: { area?: Ref<HTMLDivElement>; frase?: Ref<HTMLDivElement>; children: ReactNode; aoDescer: () => void }) {
   return (
     <>
       <div ref={area} className="fundo-do-video relative min-h-0 flex-1 overflow-hidden">
         {children}
-        <div className="absolute inset-x-0 top-0 flex justify-center p-5 pt-[7svh] md:justify-between md:px-10 md:pt-8">
-          <img src="./logo-claro.webp" alt="Valença Delícias Confeitaria" width={540} height={391} className="h-auto w-[min(13rem,27svh)] md:w-32" />
-          <a href={WHATSAPP} className="botao botao-claro hidden min-w-44 self-start md:inline-flex">Encomendar</a>
+        <div className="absolute inset-x-0 top-0 grid grid-cols-[1fr_auto_1fr] items-start px-5 pt-4 md:grid-cols-[auto_auto_1fr] md:gap-5 md:px-10 md:pt-7">
+          <button type="button" aria-label="Abrir menu" aria-haspopup="dialog" onClick={abrirMenu}
+            className="barrinhas -ml-3 grid size-12 cursor-pointer content-center justify-center gap-[7px] text-creme">
+            <span /><span /><span />
+          </button>
+          <img src="./logo-claro.webp" alt="Valença Delícias Confeitaria" width={540} height={391} className="mt-[3svh] h-auto w-[min(12rem,25svh)] md:mt-0 md:w-32" />
+          <a href="#encomenda" className="botao botao-claro hidden min-w-40 justify-self-end md:inline-flex">Encomendar</a>
         </div>
       </div>
-      <div className="renda grid h-(--base) flex-none place-items-center bg-rosa text-vinho [--onda:var(--color-rosa)]">
-        <button type="button" onClick={aoDescer} aria-label="Rolar para descer a página" className="grid size-14 cursor-pointer place-items-center rounded-full border border-current">
-          <svg viewBox="0 0 24 24" className="seta size-7" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <div className="renda flex h-(--base) flex-none items-center gap-4 bg-rosa px-5 text-vinho [--onda:var(--color-rosa)] md:px-10">
+        <div ref={frase} className="mx-auto max-w-[38rem] flex-1 text-center">
+          <h1 className="text-[clamp(1.2rem,4.6vw,1.75rem)] leading-tight italic text-balance">A delicadeza de transformar momentos em memórias</h1>
+          <p className="rotulo mt-1.5 !text-[.8rem] text-chocolate/85 md:!text-[.875rem]">Confeitaria artesanal e personalizada em Aracaju</p>
+        </div>
+        <button type="button" onClick={aoDescer} aria-label="Rolar para descer a página" className="grid size-12 flex-none cursor-pointer place-items-center rounded-full border border-current md:size-14">
+          <svg viewBox="0 0 24 24" className="seta size-6 md:size-7" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" />
           </svg>
         </button>
@@ -69,6 +78,7 @@ function VersaoAnimada() {
   const palco = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const cartaz = useRef<HTMLImageElement>(null)
+  const frase = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const tela = canvas.current!
@@ -105,6 +115,8 @@ function VersaoAnimada() {
       const r = Math.min(1, estado.rolagem / FIM_DO_VIDEO)
       video = estado.pronto + (DESMONTADO - estado.pronto) * r
       seq.irPara(video)
+      // A frase se dissolve logo no começo da rolagem.
+      frase.current!.style.opacity = String(Math.max(0, 1 - estado.rolagem / 0.1))
       enquadrar()
     }
 
@@ -136,9 +148,9 @@ function VersaoAnimada() {
   }, [])
 
   return (
-    <section ref={secao} className="relative h-[320vh] bg-rosa md:h-[420vh]" aria-label="Bolo se desmontando em camadas">
+    <section ref={secao} className="relative h-[260vh] bg-rosa md:h-[340vh]" aria-label="Bolo se desmontando em camadas">
       <div className="palco sticky top-0 flex h-dvh flex-col">
-        <Palco area={palco} aoDescer={() => scrollTo({ top: innerHeight * 0.9, behavior: 'smooth' })}>
+        <Palco area={palco} frase={frase} aoDescer={() => scrollTo({ top: innerHeight * 0.9, behavior: 'smooth' })}>
           <Cartaz imagem={cartaz} />
           <canvas ref={canvas} role="img" className="invisible absolute top-0 left-0 max-w-none origin-top-left will-change-transform"
             aria-label="Bolo de morango que se desmonta com a rolagem: frutas, cobertura, recheio e massa" />
