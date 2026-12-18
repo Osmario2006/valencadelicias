@@ -4,7 +4,7 @@ export const WHATSAPP = 'https://wa.me/message/YNMG57OVB474J1'
  * Com ele, o pedido de orçamento abre o WhatsApp já com a mensagem escrita.
  * Vazio: o site copia a mensagem e abre o link da bio, e a pessoa cola.
  */
-export const WHATSAPP_NUMERO = ''
+export const WHATSAPP_NUMERO = '5511957939778' // o mesmo do link da bio do Instagram
 export const INSTAGRAM = 'https://www.instagram.com/valencadelicias/'
 
 /** A etiqueta de Natal some sozinha depois desta data. */

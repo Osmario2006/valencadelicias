@@ -48,6 +48,9 @@ export default function Encomenda() {
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault()
     if (WHATSAPP_NUMERO) {
+      // Abre a conversa com a confeitaria já com o pedido escrito; a pessoa só confere e envia.
+      navigator.clipboard?.writeText(mensagem).catch(() => {}) // reserva, caso o app não receba o texto
+      setAviso('Abrindo a conversa com o pedido escrito. É só conferir e tocar em enviar.')
       location.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`
       return
     }
@@ -76,7 +79,7 @@ export default function Encomenda() {
 
         <form onSubmit={enviar} className="mt-14 grid gap-x-6 gap-y-5 border-t border-vinho/20 pt-12 md:grid-cols-2">
           <h3 className="text-[1.6rem] leading-tight text-vinho md:col-span-2">Pedido de orçamento</h3>
-          <p className="legenda -mt-2 md:col-span-2">Nada é confirmado nem pago aqui. Disponibilidade e valor são combinados pelo WhatsApp. Preencha só o que já souber.</p>
+          <p className="legenda -mt-2 md:col-span-2">Nada é confirmado nem pago aqui. Disponibilidade e valor são combinados pelo WhatsApp. Preencha só o que já souber: a mensagem abre na conversa com a confeitaria para você conferir antes de enviar.</p>
           <label className="campo"><span>Ocasião</span>
             <select {...campo('ocasiao')}><option value="">Escolha</option>{OCASIOES.map((o) => <option key={o}>{o}</option>)}</select>
           </label>
@@ -89,7 +92,7 @@ export default function Encomenda() {
             <textarea id="pedido-mensagem" readOnly rows={Math.max(3, mensagem.split('\n').length)} value={mensagem} className="!bg-creme" />
           </label>
           <div className="flex flex-col items-center gap-3 md:col-span-2">
-            <button type="submit" className="botao botao-cheio cursor-pointer">{WHATSAPP_NUMERO ? 'Enviar pelo WhatsApp' : 'Copiar pedido e abrir o WhatsApp'}</button>
+            <button type="submit" className="botao botao-cheio cursor-pointer">{WHATSAPP_NUMERO ? 'Abrir o pedido no WhatsApp' : 'Copiar pedido e abrir o WhatsApp'}</button>
             <p role="status" className="legenda min-h-[1.5em] text-center">{aviso}</p>
           </div>
         </form>
