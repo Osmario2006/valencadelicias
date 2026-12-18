@@ -8,6 +8,6 @@ for nome in ('desktop', 'celular-960'):
     for i, f in enumerate(fs):
         k = 0 if i >= len(fs)*.87 or i % 8 == 0 or i == len(fs)-1 else 1 if i % 4 == 0 else 2 if i % 2 == 0 else 3
         grupos[k].append([i, base64.b64encode(open(f, 'rb').read()).decode()])
-        if nome == 'celular-960' or i not in MANTER: os.remove(f)
+        if (nome == 'celular-960' and i != len(fs)-1) or (nome == 'desktop' and i not in MANTER): os.remove(f)
     for k, g in enumerate(grupos):
         with open(f'pacotes/{nome}-{k}.json', 'w') as s: s.write('[\n' + ',\n'.join(map(json.dumps, g)) + '\n]')
