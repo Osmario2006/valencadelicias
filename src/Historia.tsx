@@ -86,11 +86,11 @@ export default function Historia() {
         {HISTORIA.map((c, i) => (
           <button key={c.quando} type="button" onClick={() => irPara(i)} aria-current={i === atual ? 'step' : undefined}
             aria-label={`${c.quando}, capítulo ${i + 1} de ${HISTORIA.length}`}
-            className={`rotulo h-12 min-w-11 cursor-pointer px-1 transition-colors ${i === atual ? 'font-semibold text-vinho underline decoration-1 underline-offset-[10px]' : 'text-chocolate/60 hover:text-vinho'}`}>
+            className={`rotulo h-12 min-w-11 cursor-pointer px-1 transition-colors ${i === atual ? 'font-semibold text-vinho underline decoration-1 underline-offset-[10px]' : 'text-chocolate/80 hover:text-vinho'}`}>
             {c.quando}
           </button>
         ))}
-        <span className="rotulo ml-2 hidden text-chocolate/60 sm:inline" aria-live="polite">
+        <span className="rotulo ml-2 hidden text-chocolate/80 sm:inline" aria-live="polite">
           {atual < 0 ? `${HISTORIA.length} capítulos` : `${atual + 1} de ${HISTORIA.length}`}
         </span>
       </nav>

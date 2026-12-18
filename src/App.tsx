@@ -6,7 +6,7 @@ import Foto from './Foto'
 import MontagemDoBolo from './MontagemDoBolo'
 import Rodape from './Rodape'
 
-const DELICIAS = [
+export const DELICIAS = [
   { foto: 'natal', nome: 'Chocolate, morango e brigadeiro', alt: 'Bolo de chocolate com morangos e brigadeiros no topo' },
   { foto: 'castanha', nome: 'Crocante de castanha de caju com morango', alt: 'Bolo branco com castanha de caju e morangos' },
   { foto: 'morango-do-amor', nome: 'Morango do amor', alt: 'Morangos do amor cobertos de calda vermelha brilhante' },
@@ -32,10 +32,10 @@ export default function App() {
           <h2 className="titulo">Delícias <em>da casa</em></h2>
           <ul className="-mx-5 mt-12 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 md:mx-auto md:mt-16 md:grid md:max-w-6xl md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0">
             {DELICIAS.map((c) => (
-              <li key={c.foto} className="w-[78vw] max-w-sm flex-none snap-start md:w-auto md:max-w-none">
+              <li key={c.foto} className="flex w-[78vw] max-w-sm flex-none snap-start flex-col md:w-auto md:max-w-none">
                 <Foto foto={c.foto} alt={c.alt} sizes="(min-width: 768px) 33vw, 78vw" className="aspect-[4/5] w-full object-cover" />
-                <p className="mx-auto mt-5 max-w-[22ch] text-[1.3rem] leading-snug text-vinho">{c.nome}</p>
-                <a href="#encomenda" onClick={() => escolher(c.nome)} className="rotulo fio mt-1 inline-block py-3 text-vinho">Pedir orçamento deste</a>
+                <p className="mx-auto mt-5 max-w-[22ch] flex-1 text-[1.3rem] leading-snug text-vinho">{c.nome}</p>
+                <a href="#encomenda" onClick={() => escolher(c.nome)} className="rotulo fio mx-auto mt-1 inline-block py-3 text-vinho">Pedir orçamento deste</a>
               </li>
             ))}
           </ul>

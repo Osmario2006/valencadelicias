@@ -55,7 +55,7 @@ function Palco({ area, frase, children, aoDescer }: { area?: Ref<HTMLDivElement>
             <span /><span /><span />
           </button>
           <img src="./logo-claro.webp" alt="Valença Delícias Confeitaria" width={540} height={391} className="mt-[3svh] h-auto w-[min(12rem,25svh)] md:mt-0 md:w-32" />
-          <a href="#encomenda" className="botao botao-claro hidden min-w-40 justify-self-end md:inline-flex">Encomendar</a>
+          <a href="#encomenda" className="botao botao-claro hidden min-w-40 justify-self-end bg-chocolate/35 backdrop-blur-sm md:inline-flex">Encomendar</a>
         </div>
       </div>
       <div className="renda flex h-(--base) flex-none items-center gap-4 bg-rosa px-5 text-vinho [--onda:var(--color-rosa)] md:px-10">

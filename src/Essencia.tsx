@@ -1,16 +1,16 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Ampliavel from './Ampliavel'
+import Galeria, { type ItemDaGaleria } from './Galeria'
 import Foto from './Foto'
 
 gsap.registerPlugin(ScrollTrigger)
 
 /** Trabalhos reais publicados no Instagram; legendas tiradas das próprias postagens. */
-const PERSONALIZADOS = [
-  { foto: 'sonia', titulo: 'Aniversário de 70 anos', detalhe: 'Flores naturais e números dourados', alt: 'Bolo rosa com flores naturais, o nome Sonia e o número 70 em dourado' },
-  { foto: 'dezesseis', titulo: 'Aniversário de 16 anos', detalhe: 'Coração dourado, rosas e brilho', alt: 'Bolo rosa com topo de coração dourado, rosas de papel e o número 16' },
-  { foto: 'flores', titulo: 'Flores naturais', detalhe: 'Toque dourado na lateral', alt: 'Bolo rosado com flores naturais e detalhe dourado' },
+const PERSONALIZADOS: ItemDaGaleria[] = [
+  { foto: 'sonia', titulo: 'Aniversário de 70 anos', detalhe: 'Flores naturais e números dourados', foco: '50% 40%', alt: 'Bolo rosa com flores naturais, o nome Sonia e o número 70 em dourado' },
+  { foto: 'dezesseis', titulo: 'Aniversário de 16 anos', detalhe: 'Coração dourado, rosas e brilho', foco: '50% 30%', alt: 'Bolo rosa com topo de coração dourado, rosas de papel e o número 16' },
+  { foto: 'flores', titulo: 'Flores naturais', detalhe: 'Toque dourado na lateral', foco: '50% 0%', alt: 'Bolo rosado com flores naturais e detalhe dourado' },
   { foto: 'estrelas', titulo: 'Estrelas e pérolas', detalhe: 'Acabamento riscado em rosa', alt: 'Bolo rosa com estrelas douradas e pérolas' },
 ]
 
@@ -24,7 +24,7 @@ export default function Essencia() {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       for (const li of publicos.current!.children) {
-        gsap.fromTo(li, { opacity: 0.25 }, {
+        gsap.fromTo(li, { opacity: 0.55 }, {
           opacity: 1, ease: 'none',
           scrollTrigger: { trigger: li, start: 'top 85%', end: 'top 60%', scrub: true },
         })
@@ -41,15 +41,9 @@ export default function Essencia() {
             <h2 className="titulo">Criações únicas. <em>Para momentos únicos.</em></h2>
             <p className="texto mt-6">Cada bolo é pensado para celebrar a sua história, do sabor aos pequenos detalhes.</p>
           </div>
-          <ul className="mt-12 grid grid-cols-2 gap-x-3 gap-y-8 md:mt-16 md:grid-cols-4 md:gap-x-6">
-            {PERSONALIZADOS.map((p) => (
-              <li key={p.foto}>
-                <Ampliavel foto={p.foto} alt={p.alt} sizes="(min-width: 768px) 25vw, 50vw" className="aspect-[4/5] h-auto w-full object-cover" />
-                <p className="mt-3 text-[1.15rem] leading-tight text-vinho">{p.titulo}</p>
-                <p className="legenda mt-1">{p.detalhe}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-12 md:mt-16">
+            <Galeria itens={PERSONALIZADOS} sizes="(min-width: 768px) 25vw, 50vw" />
+          </div>
           <div className="mt-14 border-t border-vinho/15 pt-10 text-center md:mt-20">
             <p className="text-[1.3rem] text-vinho">No pedido, você escolhe</p>
             <ul className="rotulo mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2 text-chocolate/85">

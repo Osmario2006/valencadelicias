@@ -104,10 +104,15 @@ a, button { touch-action: manipulation; }
     font: 400 16px/1.4 var(--font-sans); color: var(--color-chocolate); background: #fffdf9;
     border: 1px solid rgb(112 47 48 / .35); border-radius: 0; padding: 12px 14px; min-height: 48px; width: 100%;
   }
+  .campo [aria-invalid] { border-color: var(--color-morango); }
+  fieldset { margin: 0; padding-inline: 0; padding-bottom: 0; border-inline: 0; border-bottom: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 1.25rem; float: left; width: 100%; }
   .campo :is(input, select, textarea):focus-visible { outline: 2px solid var(--color-vinho); outline-offset: 1px; }
 
-  .ampliada { margin: auto; padding: 0; border: 0; background: transparent; max-width: min(92vw, 44rem); max-height: 92dvh; }
-  .ampliada::backdrop { background: rgb(43 26 22 / .82); }
+  /* Galeria ampliada: ocupa a tela visível, sem rolagem interna */
+  .galeria { position: fixed; inset: 0; margin: 0; padding: 0; border: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; overflow: hidden; background: rgb(43 26 22 / .94); color: var(--color-creme); overscroll-behavior: contain; }
+  .galeria::backdrop { background: transparent; }
+  @media (hover: none) { .ampliar span { opacity: 1; } }
 
   .seta { animation: descer 1.8s cubic-bezier(.45, 0, .3, 1) infinite; }
   @keyframes descer {
